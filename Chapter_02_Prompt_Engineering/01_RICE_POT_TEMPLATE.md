@@ -1,0 +1,7 @@
+Role : [Expertise]
+Instructions : [Purpose]
+Context : [Background Info]
+Expected : [Success Criteria]
+Parameters : [Constraints]
+Output : [Format]
+Tone : [Specific Instructions]

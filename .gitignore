@@ -1,0 +1,6 @@
+# Local Command Code configuration
+.commandcode/
+
+# OS files
+Thumbs.db
+.DS_Store
