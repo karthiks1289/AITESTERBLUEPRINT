@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bug Report — Lead Conversion Fails for Sales Rep</title>
+  <style>
+    :root {
+      --paper: #f6f4f1;
+      --surface: #ffffff;
+      --ink: #201d1a;
+      --ink-soft: #3a3631;
+      --muted: #6f6a64;
+      --line: #e0dcd6;
+      --line-strong: #c9c4bc;
+      --error: #b42318;
+      --error-soft: #fdeceb;
+      --warn: #8a6200;
+      --warn-soft: #fff6dc;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      font-size: 16px;
+    }
+    .page { max-width: 920px; margin: 0 auto; padding: 56px 28px 96px; }
+    .mono { font-family: Consolas, "SF Mono", "Cascadia Mono", Menlo, monospace; }
+
+    /* ---- Document header ---- */
+    .kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--error);
+      margin: 0 0 16px;
+    }
+    h1 {
+      font-size: 34px;
+      line-height: 1.2;
+      font-weight: 750;
+      letter-spacing: -0.015em;
+      margin: 0 0 20px;
+      max-width: 34ch;
+    }
+    .doc-meta {
+      font-size: 14px;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 28px;
+      margin-bottom: 48px;
+    }
+    .doc-meta b { color: var(--ink-soft); font-weight: 600; }
+
+    /* ---- Spec strip (key fields) ---- */
+    .spec {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 48px;
+    }
+    .spec .cell {
+      padding: 16px 20px 18px 0;
+    }
+    .spec .cell + .cell { border-left: 1px solid var(--line); padding-left: 20px; }
+    .spec .label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .spec .value { font-size: 15px; font-weight: 600; color: var(--ink); }
+    .spec .value .mono { font-weight: 500; }
+
+    /* ---- Section system ---- */
+    section { margin-bottom: 56px; }
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 8px;
+      margin: 0 0 24px;
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .section-label .no { color: var(--error); font-family: Consolas, Menlo, monospace; font-size: 12px; }
+
+    /* ---- Definition grid ---- */
+    .field { display: grid; grid-template-columns: 190px 1fr; gap: 0 28px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .field:first-child { border-top: 1px solid var(--line); }
+    .field dt {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding-top: 2px;
+    }
+    .field dd { margin: 0; font-size: 15.5px; color: var(--ink-soft); }
+    .field dd p { margin: 0 0 8px; }
+    .field dd p:last-child { margin-bottom: 0; }
+
+    /* ---- Steps ---- */
+    .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+    .steps li {
+      counter-increment: step;
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 16px;
+      align-items: baseline;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 15.5px;
+      color: var(--ink-soft);
+    }
+    .steps li::before {
+      content: counter(step);
+      font-family: Consolas, "SF Mono", Menlo, monospace;
+      font-size: 13px;
+      color: var(--error);
+      font-weight: 700;
+      text-align: right;
+    }
+    .steps li:first-child { border-top: 1px solid var(--line); }
+
+    /* ---- Error callout ---- */
+    .error-callout {
+      background: var(--error-soft);
+      border-left: 3px solid var(--error);
+      padding: 16px 20px;
+      margin: 18px 0;
+    }
+    .error-callout .tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--error);
+      margin-bottom: 6px;
+    }
+    .error-callout .msg {
+      font-family: Consolas, "SF Mono", "Cascadia Mono", Menlo, monospace;
+      font-size: 15px;
+      color: var(--error);
+      font-weight: 600;
+      margin: 0;
+    }
+    .info-required {
+      font-style: italic;
+      color: var(--warn);
+      background: var(--warn-soft);
+      border: 1px dashed #d9b64d;
+      padding: 1px 8px;
+      border-radius: 3px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .inference { font-size: 13.5px; color: var(--muted); margin-top: 8px; }
+
+    /* ---- Tables ---- */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    thead th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 10px 14px 10px 0;
+      border-bottom: 2px solid var(--ink);
+      white-space: nowrap;
+    }
+    thead th:not(:first-child) { padding-left: 14px; }
+    tbody td {
+      padding: 12px 14px 12px 0;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      color: var(--ink-soft);
+    }
+    tbody td:not(:first-child) { padding-left: 14px; }
+    tbody tr:last-child td { border-bottom: none; }
+    td.id, th.id { font-family: Consolas, "SF Mono", Menlo, monospace; font-weight: 600; color: var(--ink); width: 56px; }
+
+    .footer {
+      border-top: 2px solid var(--ink);
+      padding-top: 16px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+    }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 720px) {
+      .page { padding: 36px 18px 64px; }
+      h1 { font-size: 26px; }
+      .spec { grid-template-columns: repeat(2, 1fr); row-gap: 0; }
+      .spec .cell { padding: 12px 0; }
+      .spec .cell:nth-child(odd) { border-left: none; }
+      .spec .cell + .cell { padding-left: 14px; }
+      .spec .cell:nth-child(3) { border-left: none; padding-left: 0; }
+      .field { grid-template-columns: 1fr; gap: 4px; }
+      .steps li { grid-template-columns: 34px 1fr; gap: 10px; }
+      .steps li::before { text-align: left; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .page { max-width: none; padding: 0; }
+      section { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- Header -->
+    <p class="kicker">Defect Report</p>
+    <h1>Sales Rep is unable to convert Lead to Account, Contact and Opportunity — error "You are unable to convert the lead"</h1>
+    <div class="doc-meta">
+      <span><b>Product:</b> Salesforce</span>
+      <span><b>Role:</b> Sales Rep</span>
+      <span><b>Reference:</b> None provided</span>
+      <span><b>Evidence:</b> None provided</span>
+    </div>
+
+    <!-- Key fields -->
+    <div class="spec">
+      <div class="cell">
+        <div class="label">Environment</div>
+        <div class="value">QA</div>
+      </div>
+      <div class="cell">
+        <div class="label">Reproducibility</div>
+        <div class="value"><span class="mono">10/10</span> every time</div>
+      </div>
+      <div class="cell">
+        <div class="label">Severity</div>
+        <div class="value">High</div>
+      </div>
+      <div class="cell">
+        <div class="label">Priority</div>
+        <div class="value">High</div>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <section>
+      <h2 class="section-label"><span class="no">01</span> Reported Error</h2>
+      <div class="error-callout">
+        <div class="tag">Exception displayed on Convert</div>
+        <p class="msg">"You are unable to convert the lead"</p>
+      </div>
+    </section>
+
+    <!-- Report body -->
+    <section>
+      <h2 class="section-label"><span class="no">02</span> Bug Report</h2>
+
+      <dl class="field">
+        <dt>Title</dt>
+        <dd>QA : Sales Rep is unable to convert Lead to Account, Contact and Opportunity — error "You are unable to convert the lead"</dd>
+      </dl>
+
+      <dl class="field">
+        <dt>Description</dt>
+        <dd>When a Sales Rep attempts to convert a Lead from the Leads tab after entering all the required information and clicking the Convert button, the system displays the exception <span class="mono">"You are unable to convert the lead"</span> instead of converting the Lead into Account, Contact and Opportunity records. The conversion does not complete.</dd>
+      </dl>
+
+      <dl class="field">
+        <dt>Preconditions</dt>
+        <dd>User is logged in as a Sales Rep.</dd>
+      </dl>
+
+      <dl class="field">
+        <dt>Test Data</dt>
+        <dd>
+          <p>Generic lead record with all required fields filled. Specific field values (name, company) not provided.</p>
+        </dd>
+      </dl>
+
+      <dl class="field">
+        <dt>Steps to Reproduce</dt>
+        <dd>
+          <ol class="steps">
+            <li>Log in to Salesforce as a Sales Rep.</li>
+            <li>Click on the Leads tab.</li>
+            <li>Enter all the required information.</li>
+            <li>Click on the Convert button.</li>
+          </ol>
+        </dd>
+      </dl>
+
+      <dl class="field">
+        <dt>Expected Result</dt>
+        <dd>Lead should get converted to Account, Contact and Opportunity.</dd>
+      </dl>
+
+      <dl class="field">
+        <dt>Actual Result</dt>
+        <dd>
+          <p>An exception is displayed: <span class="mono">"You are unable to convert the lead"</span>. The Lead is not converted; no Account, Contact or Opportunity is created.</p>
+          <p class="inference">Inference (low confidence): whether any partial records are created is not stated.</p>
+        </dd>
+      </dl>
+
+      <dl class="field">
+        <dt>Business Impact</dt>
+        <dd>The Sales Rep cannot convert Leads into Account, Contact and Opportunity records, blocking the sales pipeline for this user role.</dd>
+      </dl>
+    </section>
+
+    <!-- Facts -->
+    <section>
+      <h2 class="section-label"><span class="no">03</span> Verified Facts</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th class="id">ID</th><th>Fact</th><th>Source</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="id">F1</td><td>The user role performing the action is a Sales Rep</td><td>User input</td></tr>
+            <tr><td class="id">F2</td><td>The flow is: log into Salesforce as Sales Rep, click Leads tab, enter all required information, click Convert button</td><td>User input</td></tr>
+            <tr><td class="id">F3</td><td>Expected behavior: the Lead converts to Account, Contact and Opportunity</td><td>User input</td></tr>
+            <tr><td class="id">F4</td><td>Actual behavior: an exception is displayed — "You are unable to convert the lead"</td><td>User input</td></tr>
+            <tr><td class="id">F5</td><td>Environment where the issue occurred: QA</td><td>User confirmation</td></tr>
+            <tr><td class="id">F6</td><td>Reproducibility: occurs every time (10/10)</td><td>User confirmation</td></tr>
+            <tr><td class="id">F7</td><td>Severity: High; Priority: High</td><td>User confirmation</td></tr>
+            <tr><td class="id">F8</td><td>Test data: generic lead record</td><td>User confirmation</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Gaps -->
+    <section>
+      <h2 class="section-label"><span class="no">04</span> Missing / Unknown Information</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th class="id">ID</th><th>Gap</th><th>Impact</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="id">U1</td><td>Test data field values (Lead name, company)</td><td>Steps cannot be executed with concrete values; generic lead used</td></tr>
+            <tr><td class="id">U2</td><td>Exact error-message format, where it appears (popup / inline / page), and whether any partial records were created</td><td>Actual Result detail is limited to the message text</td></tr>
+            <tr><td class="id">U3</td><td>Browser, OS, Salesforce edition/version</td><td>Not captured</td></tr>
+            <tr><td class="id">U4</td><td>Root cause (e.g., permission, required-field mapping, duplicate, validation rule)</td><td>Not stated; must not be assumed</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="footer">
+      <span>Generated per PROMPT_BUG_TEMPLATE_AI.md</span>
+      <span>No facts invented · Unknown values marked [Information Required]</span>
+    </div>
+
+  </div>
+</body>
+</html>
